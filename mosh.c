@@ -1,12 +1,13 @@
 #include <err.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
-int main(int argc, char **argv) {
+int main(void) {
   while (1) {
-    char buf[1024];
+    char buf[MAX_INPUT];
     fputs("% ", stdout);
     fflush(stdout);
 
@@ -19,7 +20,13 @@ int main(int argc, char **argv) {
     char *args[20];
     int nargs = 0;
     args[nargs] = strtok(buf, " ");
-    while (args[nargs] != NULL) args[++nargs] = strtok(NULL, "");
+    while (args[nargs] != NULL) {
+      if (nargs >= 19) {
+        fprintf(stderr, "args: too many arguments\n");
+        break;
+      }
+      args[++nargs] = strtok(NULL, " ");
+    }
 
     if (args[0] == NULL) continue; // avoid seg fault with empty input
     if (strcmp(args[0], "exit") == 0) exit(0);
@@ -29,7 +36,7 @@ int main(int argc, char **argv) {
     if (pid > 0) wait(NULL);                // parent: wait for child process
     else {                                  // child: pid == 0
       execvp(args[0], args);                // replace child with prog
-      err(EXIT_FAILURE, "execlp");          // execlp() fails
+      err(EXIT_FAILURE, "execvp failed");   // execvp() fails
     }
   }
   return EXIT_SUCCESS;
